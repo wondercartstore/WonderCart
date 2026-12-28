@@ -64,7 +64,7 @@ header{padding:15px 4%}.hero{padding:27px 5%}.hero-mark{font-size:48px}
   <div class="tagline">Everything You Love, All in One Place!</div>
  </div>
  <div class="header-actions">
-  <button class="btn btn-light" id="adminButton">Admin Login</button>
+  <button class="btn btn-light hidden" id="adminButton">Admin Login</button>
   <button class="btn btn-yellow" id="cartButton">🛒 Cart (<b id="cartCount">0</b>)</button>
  </div>
 </header>
@@ -190,6 +190,11 @@ let editingId = null;
 let currentSession = null;
 
 const $ = id => document.getElementById(id);
+ const IS_ADMIN_PAGE = window.location.pathname.replace(/\/+$/, '') === '/admin';
+
+if (IS_ADMIN_PAGE) {
+  $('adminButton').classList.remove('hidden');
+}
 const money = n => 'Rs. ' + Number(n).toLocaleString('en-PK');
 const escapeHtml = value => String(value ?? '').replace(/[&<>"']/g, c => ({
  '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;'
@@ -274,6 +279,7 @@ async function checkSession(){
  updateAdminButton();
 }
 function updateAdminButton(){
+ $('adminButton').classList.toggle('hidden', !IS_ADMIN_PAGE);
  $('adminButton').textContent=currentSession?'Admin Panel':'Admin Login';
 }
 $('adminButton').addEventListener('click',async()=>{
