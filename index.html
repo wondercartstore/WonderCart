@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -6,72 +7,518 @@
 <title>WonderCart | Books, Toys, Gifts & Stationery</title>
 <style>
 :root{--navy:#172554;--blue:#2563eb;--yellow:#fbbf24;--ink:#172033;--muted:#64748b;--bg:#f7f8fc;--line:#e7eaf1}
-*{box-sizing:border-box}body{margin:0;font-family:Inter,system-ui,-apple-system,Segoe UI,sans-serif;color:var(--ink);background:var(--bg)}
+*{box-sizing:border-box}
+body{margin:0;font-family:Inter,system-ui,sans-serif;color:var(--ink);background:var(--bg)}
 header{background:var(--navy);color:white;padding:18px 5%;display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
-.brand{font-size:28px;font-weight:850;letter-spacing:-1px}.brand span{color:var(--yellow)}.tagline{font-size:12px;color:#dbeafe;margin-top:2px}
-.header-actions{display:flex;gap:10px;align-items:center}.btn{border:0;border-radius:12px;padding:11px 15px;font-weight:750;cursor:pointer}.btn-yellow{background:var(--yellow);color:#172033}.btn-light{background:white;color:var(--navy)}.btn-blue{background:var(--blue);color:white}.btn-green{background:#16a34a;color:white}.btn-outline{background:white;border:1px solid var(--line);color:var(--ink)}
-.hero{padding:34px 5%;background:linear-gradient(120deg,#eaf1ff,#fff7dc);display:flex;justify-content:space-between;align-items:center;gap:20px}.hero h1{font-size:clamp(28px,5vw,46px);line-height:1.08;margin:0 0 10px;color:var(--navy)}.hero p{color:#526078;margin:0;max-width:560px}.hero-mark{font-size:74px}
-main{max-width:1200px;margin:auto;padding:26px 5% 60px}.toolbar{display:flex;gap:12px;flex-wrap:wrap;align-items:center;margin-bottom:20px}.toolbar input,.toolbar select,.field input,.field select,.field textarea{border:1px solid var(--line);border-radius:11px;padding:12px;background:white;font:inherit;width:100%}.search{flex:1;min-width:190px}.categories{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:22px}.chip{border:1px solid var(--line);background:white;padding:9px 14px;border-radius:99px;cursor:pointer;font-weight:650}.chip.active{background:var(--navy);color:white;border-color:var(--navy)}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:17px}.product{background:white;border:1px solid var(--line);border-radius:17px;overflow:hidden;box-shadow:0 5px 18px #1725540a}.product img{width:100%;height:180px;object-fit:cover;background:#eef2f7}.product-body{padding:14px}.product-cat{font-size:11px;color:var(--blue);font-weight:800;text-transform:uppercase;letter-spacing:.5px}.product h3{font-size:16px;margin:6px 0}.price{font-size:19px;font-weight:850;color:var(--navy);margin:8px 0 12px}.product-actions{display:flex;gap:8px}.product-actions button{flex:1;padding:9px 8px}
+.brand{font-size:28px;font-weight:850;letter-spacing:-1px}.brand span{color:var(--yellow)}
+.tagline{font-size:12px;color:#dbeafe;margin-top:2px}
+.header-actions{display:flex;gap:10px;align-items:center}
+.btn{border:0;border-radius:12px;padding:11px 15px;font-weight:750;cursor:pointer}
+.btn-yellow{background:var(--yellow);color:#172033}.btn-light{background:white;color:var(--navy)}
+.btn-blue{background:var(--blue);color:white}.btn-green{background:#16a34a;color:white}
+.btn-outline{background:white;border:1px solid var(--line);color:var(--ink)}
+.hero{padding:34px 5%;background:linear-gradient(120deg,#eaf1ff,#fff7dc);display:flex;justify-content:space-between;align-items:center;gap:20px}
+.hero h1{font-size:clamp(28px,5vw,46px);line-height:1.08;margin:0 0 10px;color:var(--navy)}
+.hero p{color:#526078;margin:0;max-width:560px}.hero-mark{font-size:74px}
+main{max-width:1200px;margin:auto;padding:26px 5% 60px}
+.toolbar{display:flex;gap:12px;flex-wrap:wrap;align-items:center;margin-bottom:20px}
+.toolbar input,.toolbar select,.field input,.field select,.field textarea{border:1px solid var(--line);border-radius:11px;padding:12px;background:white;font:inherit;width:100%}
+.search{flex:1;min-width:190px}
+.categories{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:22px}
+.chip{border:1px solid var(--line);background:white;padding:9px 14px;border-radius:99px;cursor:pointer;font-weight:650}
+.chip.active{background:var(--navy);color:white;border-color:var(--navy)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:17px}
+.product{background:white;border:1px solid var(--line);border-radius:17px;overflow:hidden;box-shadow:0 5px 18px #1725540a}
+.product img{width:100%;height:180px;object-fit:cover;background:#eef2f7}
+.product-body{padding:14px}.product-cat{font-size:11px;color:var(--blue);font-weight:800;text-transform:uppercase}
+.product h3{font-size:16px;margin:6px 0}.price{font-size:19px;font-weight:850;color:var(--navy);margin:8px 0 12px}
+.product-actions{display:flex;gap:8px}.product-actions button{flex:1;padding:9px 8px}
 .empty{padding:38px 15px;text-align:center;color:var(--muted);background:white;border:1px dashed #cbd5e1;border-radius:16px;grid-column:1/-1}
 footer{text-align:center;color:var(--muted);font-size:13px;padding:25px}
-.modal-backdrop{position:fixed;inset:0;background:#0f172a99;display:none;align-items:center;justify-content:center;padding:15px;z-index:5}.modal-backdrop.show{display:flex}.modal{background:white;border-radius:18px;padding:22px;width:min(560px,100%);max-height:90vh;overflow:auto}.modal h2{margin:0 0 16px;color:var(--navy)}.field{margin:12px 0}.field label{display:block;font-weight:700;font-size:13px;margin-bottom:6px}.form-row{display:grid;grid-template-columns:1fr 1fr;gap:12px}.modal-actions{display:flex;gap:9px;justify-content:flex-end;margin-top:18px}.cart-line{display:flex;justify-content:space-between;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}.cart-line small{display:block;color:var(--muted)}.qty{display:flex;gap:7px;align-items:center}.qty button{border:1px solid var(--line);background:white;border-radius:7px;padding:4px 9px}.total{display:flex;justify-content:space-between;font-size:20px;font-weight:850;margin:18px 0}.note{font-size:12px;color:var(--muted);line-height:1.5}
-@media(max-width:600px){header{padding:15px 4%}.hero{padding:27px 5%}.hero-mark{font-size:48px}.form-row{grid-template-columns:1fr}.header-actions{width:100%}.header-actions button{flex:1}}
+.modal-backdrop{position:fixed;inset:0;background:#0f172a99;display:none;align-items:center;justify-content:center;padding:15px;z-index:5}
+.modal-backdrop.show{display:flex}.modal{background:white;border-radius:18px;padding:22px;width:min(560px,100%);max-height:90vh;overflow:auto}
+.modal h2{margin:0 0 16px;color:var(--navy)}.field{margin:12px 0}
+.field label{display:block;font-weight:700;font-size:13px;margin-bottom:6px}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.modal-actions{display:flex;gap:9px;justify-content:flex-end;margin-top:18px;flex-wrap:wrap}
+.cart-line{display:flex;justify-content:space-between;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}
+.cart-line small{display:block;color:var(--muted)}
+.qty{display:flex;gap:7px;align-items:center}
+.qty button{border:1px solid var(--line);background:white;border-radius:7px;padding:4px 9px}
+.total{display:flex;justify-content:space-between;font-size:20px;font-weight:850;margin:18px 0}
+.note{font-size:12px;color:var(--muted);line-height:1.5}
+.status{font-size:13px;margin:10px 0;color:var(--blue)}
+.admin-item{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}
+.admin-item button{padding:7px 10px}
+.hidden{display:none!important}
+@media(max-width:600px){
+header{padding:15px 4%}.hero{padding:27px 5%}.hero-mark{font-size:48px}
+.form-row{grid-template-columns:1fr}.header-actions{width:100%}.header-actions button{flex:1}
+}
 </style>
 </head>
 <body>
 <header>
- <div><div class="brand">Wonder<span>Cart</span></div><div class="tagline">Everything You Love, All in One Place!</div></div>
- <div class="header-actions"><button class="btn btn-light" onclick="openAdmin()">Admin / Upload</button><button class="btn btn-yellow" onclick="openCart()">🛒 Cart (<b id="cartCount">0</b>)</button></div>
+ <div>
+  <div class="brand">Wonder<span>Cart</span></div>
+  <div class="tagline">Everything You Love, All in One Place!</div>
+ </div>
+ <div class="header-actions">
+  <button class="btn btn-light" id="adminButton">Admin Login</button>
+  <button class="btn btn-yellow" id="cartButton">🛒 Cart (<b id="cartCount">0</b>)</button>
+ </div>
 </header>
-<section class="hero"><div><h1>Little things.<br>Big happiness.</h1><p>Explore books, toys, gifts and stationery — all your favourites in one place.</p></div><div class="hero-mark">📚 🎁 🧸</div></section>
+
+<section class="hero">
+ <div>
+  <h1>Little things.<br>Big happiness.</h1>
+  <p>Explore books, toys, gifts and stationery — all your favourites in one place.</p>
+ </div>
+ <div class="hero-mark">📚 🎁 🧸</div>
+</section>
+
 <main>
- <div class="toolbar"><input class="search" id="search" placeholder="Search products..." oninput="render()"><select id="sort" onchange="render()" style="max-width:190px"><option value="default">Sort: Featured</option><option value="low">Price: Low to high</option><option value="high">Price: High to low</option></select></div>
+ <div class="toolbar">
+  <input class="search" id="search" placeholder="Search products...">
+  <select id="sort" style="max-width:190px">
+   <option value="default">Sort: Featured</option>
+   <option value="low">Price: Low to high</option>
+   <option value="high">Price: High to low</option>
+  </select>
+ </div>
  <div class="categories" id="categories"></div>
- <div class="grid" id="products"></div>
+ <div class="grid" id="products"><div class="empty">Loading products...</div></div>
 </main>
 <footer>© <span id="year"></span> WonderCart · Books · Toys · Gifts & Stationery</footer>
 
-<div class="modal-backdrop" id="adminModal"><div class="modal">
- <h2>Admin · Add a product</h2>
- <p class="note">Demo admin panel: products are saved in this browser only. This is not a secure public admin login.</p>
- <div class="field"><label>Product name</label><input id="pName" placeholder="e.g. Story Book"></div>
- <div class="form-row"><div class="field"><label>Price (Rs.)</label><input id="pPrice" type="number" min="0" placeholder="500"></div><div class="field"><label>Category</label><select id="pCat"><option>Books</option><option>Toys</option><option>Gifts & Stationery</option></select></div></div>
- <div class="field"><label>Product picture</label><input id="pImage" type="file" accept="image/*"></div>
- <div class="modal-actions"><button class="btn btn-outline" onclick="closeModal('adminModal')">Cancel</button><button class="btn btn-blue" onclick="addProduct()">Save product</button></div>
- <div id="adminList" style="margin-top:18px"></div>
-</div></div>
+<!-- ADMIN LOGIN -->
+<div class="modal-backdrop" id="loginModal">
+ <div class="modal">
+  <h2>Admin Login</h2>
+  <p class="note">Sign in with your authorized WonderCart admin account.</p>
+  <form id="loginForm">
+   <div class="field">
+    <label>Email address</label>
+    <input id="loginEmail" type="email" required autocomplete="username" placeholder="Admin email">
+   </div>
+   <div class="field">
+    <label>Password</label>
+    <input id="loginPassword" type="password" required autocomplete="current-password" placeholder="Password">
+   </div>
+   <div class="status" id="loginStatus"></div>
+   <div class="modal-actions">
+    <button type="button" class="btn btn-outline" data-close="loginModal">Cancel</button>
+    <button type="submit" class="btn btn-blue">Login</button>
+   </div>
+  </form>
+ </div>
+</div>
 
-<div class="modal-backdrop" id="cartModal"><div class="modal">
- <h2>Your shopping cart</h2><div id="cartItems"></div><div class="total"><span>Total</span><span id="cartTotal">Rs. 0</span></div>
- <div class="field"><label>Your name</label><input id="custName" placeholder="Enter your name"></div>
- <div class="field"><label>Contact number</label><input id="custPhone" placeholder="03xx xxxxxxx"></div>
- <div class="field"><label>Delivery address</label><textarea id="custAddress" rows="2" placeholder="Enter complete delivery address"></textarea></div>
- <div class="modal-actions"><button class="btn btn-outline" onclick="closeModal('cartModal')">Continue shopping</button><button class="btn btn-green" onclick="sendOrder()">Send order on WhatsApp</button></div>
- <p class="note">Your order details will open in WhatsApp for you to send. No payment is collected on this demo page.</p>
-</div></div>
+<!-- ADMIN PANEL -->
+<div class="modal-backdrop" id="adminModal">
+ <div class="modal">
+  <h2>WonderCart Admin</h2>
+  <p class="note">Manage your products. Changes are saved to your Supabase database.</p>
+  <div class="field">
+   <label>Product name</label>
+   <input id="pName" placeholder="e.g. Story Book">
+  </div>
+  <div class="form-row">
+   <div class="field">
+    <label>Price (Rs.)</label>
+    <input id="pPrice" type="number" min="0.01" step="0.01" placeholder="500">
+   </div>
+   <div class="field">
+    <label>Category</label>
+    <select id="pCat">
+     <option>Books</option>
+     <option>Toys</option>
+     <option>Gifts & Stationery</option>
+    </select>
+   </div>
+  </div>
+  <div class="field">
+   <label>Product picture</label>
+   <input id="pImage" type="file" accept="image/*">
+   <p class="note" id="imageNote">Choose an image. Required for new products; optional when editing.</p>
+  </div>
+  <div class="field">
+   <label>Description (optional)</label>
+   <textarea id="pDescription" rows="2" placeholder="Product details"></textarea>
+  </div>
+  <div class="status" id="adminStatus"></div>
+  <div class="modal-actions">
+   <button class="btn btn-outline hidden" id="cancelEdit">Cancel edit</button>
+   <button class="btn btn-outline" id="logoutButton">Logout</button>
+   <button class="btn btn-blue" id="saveProduct">Save product</button>
+  </div>
+  <div id="adminList" style="margin-top:22px"></div>
+ </div>
+</div>
+
+<!-- CART -->
+<div class="modal-backdrop" id="cartModal">
+ <div class="modal">
+  <h2>Your shopping cart</h2>
+  <div id="cartItems"></div>
+  <div class="total"><span>Total</span><span id="cartTotal">Rs. 0</span></div>
+  <div class="field"><label>Your name</label><input id="custName" placeholder="Enter your name"></div>
+  <div class="field"><label>Contact number</label><input id="custPhone" placeholder="03xx xxxxxxx"></div>
+  <div class="field"><label>Delivery address</label><textarea id="custAddress" rows="2" placeholder="Enter complete delivery address"></textarea></div>
+  <div class="modal-actions">
+   <button class="btn btn-outline" data-close="cartModal">Continue shopping</button>
+   <button class="btn btn-green" id="sendOrder">Send order on WhatsApp</button>
+  </div>
+  <p class="note">Your order details will open in WhatsApp for you to send. No payment is collected on this page.</p>
+ </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
-const WA_NUMBER='923113052469';
-const KEY='wondercart_products_v1';
-let products=JSON.parse(localStorage.getItem(KEY)||'[]');
-let cart={};let active='All';
-const money=n=>'Rs. '+Number(n).toLocaleString('en-PK');
-function save(){localStorage.setItem(KEY,JSON.stringify(products))}
-function renderCats(){let cats=['All','Books','Toys','Gifts & Stationery'];document.getElementById('categories').innerHTML=cats.map(c=>`<button class="chip ${active===c?'active':''}" onclick="active='${c}';render()">${c}</button>`).join('')}
-function render(){renderCats();let q=document.getElementById('search').value.toLowerCase();let list=products.filter(p=>(active==='All'||p.cat===active)&&p.name.toLowerCase().includes(q));let s=document.getElementById('sort').value;if(s==='low')list.sort((a,b)=>a.price-b.price);if(s==='high')list.sort((a,b)=>b.price-a.price);
-document.getElementById('products').innerHTML=list.length?list.map(p=>`<article class="product"><img src="${p.image}" alt=""><div class="product-body"><div class="product-cat">${p.cat}</div><h3>${escapeHtml(p.name)}</h3><div class="price">${money(p.price)}</div><div class="product-actions"><button class="btn btn-blue" onclick="addCart('${p.id}')">Add to cart</button></div></div></article>`).join(''):'<div class="empty">No products here yet. Use <b>Admin / Upload</b> to add your first item.</div>';updateCount()}
-function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
-function openAdmin(){document.getElementById('adminModal').classList.add('show');renderAdmin()}
-function openCart(){document.getElementById('cartModal').classList.add('show');renderCart()}
-function closeModal(id){document.getElementById(id).classList.remove('show')}
-function addProduct(){let name=document.getElementById('pName').value.trim(),price=Number(document.getElementById('pPrice').value),cat=document.getElementById('pCat').value,file=document.getElementById('pImage').files[0];if(!name||!price||price<0||!file){alert('Please enter product name, price and picture.');return}let reader=new FileReader();reader.onload=()=>{products.unshift({id:Date.now().toString(),name,price,cat,image:reader.result});try{save()}catch(e){alert('Image is too large for browser storage. Try a smaller image.');products.shift();return}document.getElementById('pName').value='';document.getElementById('pPrice').value='';document.getElementById('pImage').value='';render();renderAdmin();alert('Product saved in this browser.')};reader.readAsDataURL(file)}
-function renderAdmin(){document.getElementById('adminList').innerHTML='<b>Saved products</b>'+ (products.length?products.map(p=>`<div class="cart-line"><span>${escapeHtml(p.name)} <small>${p.cat} · ${money(p.price)}</small></span><button class="btn btn-outline" onclick="deleteProduct('${p.id}')">Delete</button></div>`).join(''):'<p class="note">No products added yet.</p>')}
-function deleteProduct(id){products=products.filter(p=>p.id!==id);delete cart[id];save();render();renderAdmin();renderCart()}
-function addCart(id){cart[id]=(cart[id]||0)+1;updateCount();alert('Added to cart.')}
-function updateCount(){document.getElementById('cartCount').textContent=Object.values(cart).reduce((a,b)=>a+b,0)}
-function renderCart(){let entries=Object.entries(cart).filter(([id,n])=>n>0&&products.some(p=>p.id===id));let total=0;document.getElementById('cartItems').innerHTML=entries.length?entries.map(([id,n])=>{let p=products.find(x=>x.id===id);total+=p.price*n;return `<div class="cart-line"><span><b>${escapeHtml(p.name)}</b><small>${money(p.price)} each</small></span><span class="qty"><button onclick="changeQty('${id}',-1)">−</button>${n}<button onclick="changeQty('${id}',1)">+</button></span></div>`}).join(''):'<p class="note">Your cart is empty.</p>';document.getElementById('cartTotal').textContent=money(total)}
-function changeQty(id,d){cart[id]=(cart[id]||0)+d;if(cart[id]<=0)delete cart[id];renderCart();updateCount()}
-function sendOrder(){let entries=Object.entries(cart).filter(([id,n])=>n>0&&products.some(p=>p.id===id));if(!entries.length){alert('Your cart is empty.');return}let name=document.getElementById('custName').value.trim(),phone=document.getElementById('custPhone').value.trim(),address=document.getElementById('custAddress').value.trim();if(!name||!phone||!address){alert('Please fill in your name, contact number and delivery address.');return}let total=0,lines=entries.map(([id,n])=>{let p=products.find(x=>x.id===id),sub=p.price*n;total+=sub;return `• ${p.name} — ${n} x ${money(p.price)} = ${money(sub)}`});let msg=`*WonderCart Order*%0A%0A*Customer:* ${encodeURIComponent(name)}%0A*Phone:* ${encodeURIComponent(phone)}%0A*Address:* ${encodeURIComponent(address)}%0A%0A*Items:*%0A${encodeURIComponent(lines.join('\n'))}%0A%0A*Total: ${money(total)}*`;window.open(`https://wa.me/${WA_NUMBER}?text=${msg}`,'_blank');}
-document.getElementById('year').textContent=new Date().getFullYear();render();
+/* SUPABASE CONNECTION */
+const SUPABASE_URL = 'https://ltscaxlpfynvzqtjqeph.supabase.co';
+const SUPABASE_KEY = 'sb_publishable_qGX7cQQdcOPgvr2cH0C1JA_4WhCys-0';
+const WA_NUMBER = '923113052469';
+const BUCKET = 'product-images';
+
+const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+let products = [];
+let cart = {};
+let active = 'All';
+let editingId = null;
+let currentSession = null;
+
+const $ = id => document.getElementById(id);
+const money = n => 'Rs. ' + Number(n).toLocaleString('en-PK');
+const escapeHtml = value => String(value ?? '').replace(/[&<>"']/g, c => ({
+ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;'
+}[c]));
+
+function showModal(id){$(id).classList.add('show')}
+function closeModal(id){$(id).classList.remove('show')}
+function setStatus(id,message,isError=false){
+ $(id).textContent=message;
+ $(id).style.color=isError?'#dc2626':'#2563eb';
+}
+
+/* LOAD PRODUCTS FROM DATABASE */
+async function loadProducts(){
+ $('products').innerHTML='<div class="empty">Loading products...</div>';
+ const {data,error}=await db.from('products')
+  .select('*').order('created_at',{ascending:false});
+
+ if(error){
+  $('products').innerHTML='<div class="empty">Could not load products. Please refresh the page.</div>';
+  console.error(error);
+  return;
+ }
+ products=data||[];
+ render();
+ if(currentSession) renderAdmin();
+}
+
+function renderCats(){
+ const cats=['All','Books','Toys','Gifts & Stationery'];
+ $('categories').innerHTML=cats.map(c=>
+  `<button class="chip ${active===c?'active':''}" data-cat="${escapeHtml(c)}">${escapeHtml(c)}</button>`
+ ).join('');
+}
+
+function render(){
+ renderCats();
+ const q=$('search').value.toLowerCase();
+ let list=products.filter(p=>
+  (active==='All'||p.category===active) &&
+  (p.name||'').toLowerCase().includes(q)
+ );
+ const sort=$('sort').value;
+ if(sort==='low')list.sort((a,b)=>Number(a.price)-Number(b.price));
+ if(sort==='high')list.sort((a,b)=>Number(b.price)-Number(a.price));
+
+ $('products').innerHTML=list.length?list.map(p=>`
+  <article class="product">
+   ${p.image_url
+    ?`<img src="${escapeHtml(p.image_url)}" alt="${escapeHtml(p.name)}" loading="lazy">`
+    :`<div style="height:180px;display:grid;place-items:center;background:#eef2f7;font-size:48px">📦</div>`}
+   <div class="product-body">
+    <div class="product-cat">${escapeHtml(p.category)}</div>
+    <h3>${escapeHtml(p.name)}</h3>
+    ${p.description?`<p class="note">${escapeHtml(p.description)}</p>`:''}
+    <div class="price">${money(p.price)}</div>
+    <div class="product-actions">
+     <button class="btn btn-blue" data-add="${p.id}">Add to cart</button>
+    </div>
+   </div>
+  </article>`).join('')
+  :'<div class="empty">No products found in this category yet.</div>';
+ updateCount();
+}
+
+$('categories').addEventListener('click',e=>{
+ const b=e.target.closest('[data-cat]');
+ if(!b)return;
+ active=b.dataset.cat;render();
+});
+$('products').addEventListener('click',e=>{
+ const b=e.target.closest('[data-add]');
+ if(b)addCart(b.dataset.add);
+});
+$('search').addEventListener('input',render);
+$('sort').addEventListener('change',render);
+
+/* AUTHENTICATION */
+async function checkSession(){
+ const {data}=await db.auth.getSession();
+ currentSession=data.session;
+ updateAdminButton();
+}
+function updateAdminButton(){
+ $('adminButton').textContent=currentSession?'Admin Panel':'Admin Login';
+}
+$('adminButton').addEventListener('click',async()=>{
+ if(currentSession){
+  resetForm();
+  renderAdmin();
+  showModal('adminModal');
+ }else{
+  $('loginForm').reset();
+  setStatus('loginStatus','');
+  showModal('loginModal');
+ }
+});
+
+$('loginForm').addEventListener('submit',async e=>{
+ e.preventDefault();
+ setStatus('loginStatus','Signing in...');
+ const email=$('loginEmail').value.trim();
+ const password=$('loginPassword').value;
+ const {data,error}=await db.auth.signInWithPassword({email,password});
+ if(error){
+  setStatus('loginStatus',error.message,true);
+  return;
+ }
+ currentSession=data.session;
+ updateAdminButton();
+ closeModal('loginModal');
+ resetForm();
+ renderAdmin();
+ showModal('adminModal');
+});
+
+db.auth.onAuthStateChange((event,session)=>{
+ currentSession=session;
+ updateAdminButton();
+ if(!session){
+  closeModal('adminModal');
+  editingId=null;
+ }
+});
+
+$('logoutButton').addEventListener('click',async()=>{
+ const {error}=await db.auth.signOut();
+ if(error){setStatus('adminStatus',error.message,true);return}
+ currentSession=null;
+ updateAdminButton();
+ closeModal('adminModal');
+});
+
+/* PRODUCT MANAGEMENT */
+function resetForm(){
+ editingId=null;
+ $('pName').value='';
+ $('pPrice').value='';
+ $('pCat').value='Books';
+ $('pImage').value='';
+ $('pDescription').value='';
+ $('saveProduct').textContent='Save product';
+ $('cancelEdit').classList.add('hidden');
+ $('imageNote').textContent='Choose an image. Required for new products; optional when editing.';
+ setStatus('adminStatus','');
+}
+$('cancelEdit').addEventListener('click',resetForm);
+
+function renderAdmin(){
+ $('adminList').innerHTML='<b>Saved products ('+products.length+')</b>'+
+ (products.length?products.map(p=>`
+  <div class="admin-item">
+   <span>${escapeHtml(p.name)}
+    <small style="display:block;color:#64748b">${escapeHtml(p.category)} · ${money(p.price)}</small>
+   </span>
+   <span style="display:flex;gap:6px">
+    <button class="btn btn-outline" data-edit="${p.id}">Edit</button>
+    <button class="btn btn-outline" data-delete="${p.id}">Delete</button>
+   </span>
+  </div>`).join('')
+  :'<p class="note">No products added yet.</p>');
+}
+
+$('adminList').addEventListener('click',async e=>{
+ const edit=e.target.closest('[data-edit]');
+ const del=e.target.closest('[data-delete]');
+ if(edit){
+  const p=products.find(x=>String(x.id)===edit.dataset.edit);
+  if(!p)return;
+  editingId=p.id;
+  $('pName').value=p.name;
+  $('pPrice').value=p.price;
+  $('pCat').value=p.category;
+  $('pDescription').value=p.description||'';
+  $('pImage').value='';
+  $('saveProduct').textContent='Update product';
+  $('cancelEdit').classList.remove('hidden');
+  $('imageNote').textContent='Leave image empty to keep the existing picture.';
+  setStatus('adminStatus','Editing: '+p.name);
+ }
+ if(del){
+  if(!confirm('Delete this product?'))return;
+  const id=del.dataset.delete;
+  setStatus('adminStatus','Deleting product...');
+  const {error}=await db.from('products').delete().eq('id',id);
+  if(error){setStatus('adminStatus',error.message,true);return}
+  products=products.filter(p=>String(p.id)!==id);
+  delete cart[id];
+  render();renderAdmin();renderCart();resetForm();
+  setStatus('adminStatus','Product deleted.');
+ }
+});
+
+async function uploadImage(file){
+ const safeName=file.name.replace(/[^a-zA-Z0-9._-]/g,'_');
+ const path=Date.now()+'-'+Math.random().toString(36).slice(2)+'-'+safeName;
+ const {error}=await db.storage.from(BUCKET).upload(path,file,{
+  cacheControl:'3600',upsert:false,contentType:file.type
+ });
+ if(error)throw error;
+ const {data}=db.storage.from(BUCKET).getPublicUrl(path);
+ return data.publicUrl;
+}
+
+$('saveProduct').addEventListener('click',async()=>{
+ if(!currentSession){setStatus('adminStatus','Please log in again.',true);return}
+ const name=$('pName').value.trim();
+ const price=Number($('pPrice').value);
+ const category=$('pCat').value;
+ const description=$('pDescription').value.trim();
+ const file=$('pImage').files[0];
+
+ if(!name||!Number.isFinite(price)||price<=0){
+  setStatus('adminStatus','Enter a product name and a valid price.',true);return;
+ }
+ if(file&&!file.type.startsWith('image/')){
+  setStatus('adminStatus','Please select an image file.',true);return;
+ }
+ if(!editingId&&!file){
+  setStatus('adminStatus','Please select a product picture.',true);return;
+ }
+
+ $('saveProduct').disabled=true;
+ setStatus('adminStatus','Saving product...');
+ try{
+  let image_url=null;
+  if(file)image_url=await uploadImage(file);
+
+  const values={name,price,category,description};
+  if(image_url)values.image_url=image_url;
+
+  let result;
+  if(editingId){
+   result=await db.from('products').update(values).eq('id',editingId);
+  }else{
+   values.image_url=image_url;
+   result=await db.from('products').insert(values);
+  }
+  if(result.error)throw result.error;
+
+  await loadProducts();
+  resetForm();
+  setStatus('adminStatus','Product saved successfully!');
+ }catch(error){
+  console.error(error);
+  setStatus('adminStatus',error.message||'Something went wrong.',true);
+ }finally{
+  $('saveProduct').disabled=false;
+ }
+});
+
+/* CART */
+function addCart(id){
+ cart[id]=(cart[id]||0)+1;
+ updateCount();
+ alert('Added to cart.');
+}
+function updateCount(){
+ $('cartCount').textContent=Object.values(cart).reduce((a,b)=>a+b,0);
+}
+function openCart(){
+ renderCart();showModal('cartModal');
+}
+$('cartButton').addEventListener('click',openCart);
+
+function renderCart(){
+ let entries=Object.entries(cart).filter(([id,n])=>
+  n>0&&products.some(p=>String(p.id)===String(id))
+ );
+ let total=0;
+ $('cartItems').innerHTML=entries.length?entries.map(([id,n])=>{
+  const p=products.find(x=>String(x.id)===String(id));
+  total+=Number(p.price)*n;
+  return `<div class="cart-line">
+   <span><b>${escapeHtml(p.name)}</b><small>${money(p.price)} each</small></span>
+   <span class="qty">
+    <button data-qty="${id}" data-change="-1">−</button>${n}
+    <button data-qty="${id}" data-change="1">+</button>
+   </span>
+  </div>`;
+ }).join(''):'<p class="note">Your cart is empty.</p>';
+ $('cartTotal').textContent=money(total);
+}
+$('cartItems').addEventListener('click',e=>{
+ const b=e.target.closest('[data-qty]');
+ if(!b)return;
+ const id=b.dataset.qty;
+ cart[id]=(cart[id]||0)+Number(b.dataset.change);
+ if(cart[id]<=0)delete cart[id];
+ renderCart();updateCount();
+});
+
+$('sendOrder').addEventListener('click',()=>{
+ const entries=Object.entries(cart).filter(([id,n])=>
+  n>0&&products.some(p=>String(p.id)===String(id))
+ );
+ if(!entries.length){alert('Your cart is empty.');return}
+ const name=$('custName').value.trim();
+ const phone=$('custPhone').value.trim();
+ const address=$('custAddress').value.trim();
+ if(!name||!phone||!address){
+  alert('Please fill in your name, contact number and delivery address.');return;
+ }
+ let total=0;
+ const lines=entries.map(([id,n])=>{
+  const p=products.find(x=>String(x.id)===String(id));
+  const sub=Number(p.price)*n;total+=sub;
+  return `• ${p.name} — ${n} x ${money(p.price)} = ${money(sub)}`;
+ });
+ const msg=`*WonderCart Order*\n\n*Customer:* ${name}\n*Phone:* ${phone}\n*Address:* ${address}\n\n*Items:*\n${lines.join('\n')}\n\n*Total: ${money(total)}*`;
+ window.open(`https://wa.me/${WA_NUMBER}?text=${encodeURIComponent(msg)}`,'_blank');
+});
+
+/* MODAL CONTROLS */
+document.querySelectorAll('[data-close]').forEach(b=>{
+ b.addEventListener('click',()=>closeModal(b.dataset.close));
+});
+document.querySelectorAll('.modal-backdrop').forEach(backdrop=>{
+ backdrop.addEventListener('click',e=>{
+  if(e.target===backdrop)backdrop.classList.remove('show');
+ });
+});
+
+$('year').textContent=new Date().getFullYear();
+
+(async()=>{
+ await checkSession();
+ await loadProducts();
+})();
 </script>
-</body></html>
+</body>
+</html>
