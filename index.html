@@ -339,8 +339,8 @@ async function loadPublicViewStats(){
     return;
   }
 
-  publicViewsEnabled = data.enabled === true;
-const enabled = publicViewsEnabled;
+publicViewsEnabled = data.enabled === true;
+const enabled = publicViewsEnabled || !!currentSession;
 
   const visitsEl = $('publicTotalVisits');
   const viewsEl = $('publicTotalViews');
@@ -498,7 +498,7 @@ function render(){
     :`<div style="height:180px;display:grid;place-items:center;background:#eef2f7;font-size:48px">📦</div>`}
    <div class="product-body">
     <div class="product-cat">${escapeHtml(p.category)}</div>
-${publicViewsEnabled ? `
+${(publicViewsEnabled || !!currentSession) ? `
 <div style="font-size:12px;color:#64748b;margin:6px 0 10px">
   👁️ ${Number(publicProductViews[String(p.id)] || 0).toLocaleString()} Views
 </div>
