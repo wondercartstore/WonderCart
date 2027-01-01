@@ -332,15 +332,59 @@ let publicViewsEnabled = false;
  let adminProductViews = {};
 async function loadPublicViewStats(){
 
-  const {data,error} = await db.rpc('get_public_view_stats');
+  let data;
 
-  if(error){
-    console.error('Public views error:',error.message);
-    return;
+  if(currentSession){
+
+    const visits = await db
+      .from('site_visits')
+      .select('id',{count:'exact',head:true});
+
+    const views = await db
+      .from('product_views')
+      .select('id',{count:'exact',head:true});
+
+    const productViews = await db
+      .from('product_views')
+      .select('product_id');
+
+    if(visits.error || views.error || productViews.error){
+      console.error('Admin views loading error');
+      return;
+    }
+
+    const counts = {};
+
+    (productViews.data || []).forEach(item=>{
+      const id = String(item.product_id);
+      counts[id] = (counts[id] || 0) + 1;
+    });
+
+    data = {
+      enabled:true,
+      total_website_visits:visits.count || 0,
+      total_product_views:views.count || 0,
+      products:Object.entries(counts).map(([id,count])=>({
+        product_id:id,
+        views:count
+      }))
+    };
+
+  } else {
+
+    const result = await db.rpc('get_public_view_stats');
+
+    if(result.error){
+      console.error('Public views error:',result.error.message);
+      return;
+    }
+
+    data = result.data;
   }
 
-publicViewsEnabled = data.enabled === true;
-const enabled = publicViewsEnabled || !!currentSession;
+  publicViewsEnabled = data.enabled === true;
+
+  const enabled = !!currentSession || publicViewsEnabled;
 
   const visitsEl = $('publicTotalVisits');
   const viewsEl = $('publicTotalViews');
