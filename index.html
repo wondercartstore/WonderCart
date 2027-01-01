@@ -86,6 +86,17 @@ header{padding:15px 4%}.hero{padding:27px 5%}.hero-mark{font-size:48px}
    <option value="high">Price: High to low</option>
   </select>
  </div>
+ <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:20px 0">
+  <div style="background:#eff6ff;padding:16px;border-radius:12px;text-align:center">
+    <div style="font-size:13px;color:#64748b">👁️ Total Website Visits</div>
+    <strong id="publicTotalVisits" style="font-size:24px;color:#1d4ed8">Loading...</strong>
+  </div>
+
+  <div style="background:#f0fdf4;padding:16px;border-radius:12px;text-align:center">
+    <div style="font-size:13px;color:#64748b">🛍️ Total Product Views</div>
+    <strong id="publicTotalViews" style="font-size:24px;color:#15803d">Loading...</strong>
+  </div>
+</div>
  <div class="categories" id="categories"></div>
  <div class="grid" id="products"><div class="empty">Loading products...</div></div>
 </main>
@@ -308,6 +319,34 @@ function setStatus(id,message,isError=false){
  $(id).textContent=message;
  $(id).style.color=isError?'#dc2626':'#2563eb';
 }
+ /* PUBLIC WEBSITE ANALYTICS */
+let publicProductViews = {};
+
+async function loadPublicViewStats(){
+
+  const {data,error} = await db.rpc('get_public_view_stats');
+
+  if(error){
+    console.error('Public views error:',error.message);
+    return;
+  }
+
+  $('publicTotalVisits') &&
+    ($('publicTotalVisits').textContent =
+      Number(data.total_website_visits).toLocaleString());
+
+  $('publicTotalViews') &&
+    ($('publicTotalViews').textContent =
+      Number(data.total_product_views).toLocaleString());
+
+  publicProductViews = {};
+
+  (data.products || []).forEach(item=>{
+    publicProductViews[String(item.product_id)] = Number(item.views);
+  });
+
+  render();
+}
 /* LOAD ADMIN ANALYTICS */
 async function loadAdminAnalytics(){
 
@@ -340,6 +379,7 @@ async function loadProducts(){
   return;
  }
  products=data||[];
+ loadPublicViewStats();
  render();
  if(currentSession){
   renderAdmin();
@@ -372,6 +412,9 @@ function render(){
     :`<div style="height:180px;display:grid;place-items:center;background:#eef2f7;font-size:48px">📦</div>`}
    <div class="product-body">
     <div class="product-cat">${escapeHtml(p.category)}</div>
+<div style="font-size:12px;color:#64748b;margin:6px 0 10px">
+  👁️ ${Number(publicProductViews[String(p.id)] || 0).toLocaleString()} Views
+</div>
     <h3>${escapeHtml(p.name)}</h3>
     ${p.description?`<p class="note">${escapeHtml(p.description)}</p>`:''}
     <div class="price">
