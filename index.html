@@ -164,7 +164,49 @@ header{padding:15px 4%}.hero{padding:27px 5%}.hero-mark{font-size:48px}
   <div class="total"><span>Total</span><span id="cartTotal">Rs. 0</span></div>
   <div class="field"><label>Your name</label><input id="custName" placeholder="Enter your name"></div>
   <div class="field"><label>Contact number</label><input id="custPhone" placeholder="03xx xxxxxxx"></div>
-  <div class="field"><label>Delivery address</label><textarea id="custAddress" rows="2" placeholder="Enter complete delivery address"></textarea></div>
+  <div class="field">
+  <label>Select Delivery Area</label>
+  <select id="deliveryArea" required>
+    <option value="">Choose your Karachi area</option>
+
+    <optgroup label="Rs. 150 - Nearby">
+      <option value="150|Gulshan-e-Iqbal">Gulshan-e-Iqbal</option>
+      <option value="150|Gulistan-e-Johar">Gulistan-e-Johar</option>
+      <option value="150|Federal B Area">Federal B Area</option>
+      <option value="150|Bahadurabad">Bahadurabad</option>
+    </optgroup>
+
+    <optgroup label="Rs. 200 - Medium Distance">
+      <option value="200|North Nazimabad">North Nazimabad</option>
+      <option value="200|PECHS">PECHS</option>
+      <option value="200|Nazimabad">Nazimabad</option>
+      <option value="200|Saddar">Saddar</option>
+      <option value="200|Shahrah-e-Faisal">Shahrah-e-Faisal</option>
+    </optgroup>
+
+    <optgroup label="Rs. 250 - Far Areas">
+      <option value="250|DHA">DHA</option>
+      <option value="250|Clifton">Clifton</option>
+      <option value="250|Korangi">Korangi</option>
+      <option value="250|Malir">Malir</option>
+      <option value="250|Landhi">Landhi</option>
+      <option value="250|Surjani Town">Surjani Town</option>
+    </optgroup>
+
+    <optgroup label="Rs. 300 - Outskirts">
+      <option value="300|Bahria Town">Bahria Town</option>
+      <option value="300|Scheme 33">Scheme 33</option>
+      <option value="300|Gadap Town">Gadap Town</option>
+      <option value="300|Bin Qasim">Bin Qasim</option>
+    </optgroup>
+  </select>
+</div>
+
+<div class="field">
+  <label>Complete Delivery Address</label>
+  <textarea id="custAddress" rows="2"
+    placeholder="House number, street, block etc."></textarea>
+</div>
   <div class="modal-actions">
    <button class="btn btn-outline" data-close="cartModal">Continue shopping</button>
    <button class="btn btn-green" id="sendOrder">Send order on WhatsApp</button>
@@ -517,26 +559,59 @@ $('cartItems').addEventListener('click',e=>{
 });
 
 $('sendOrder').addEventListener('click',()=>{
- const entries=Object.entries(cart).filter(([id,n])=>
-  n>0&&products.some(p=>String(p.id)===String(id))
- );
- if(!entries.length){alert('Your cart is empty.');return}
- const name=$('custName').value.trim();
- const phone=$('custPhone').value.trim();
- const address=$('custAddress').value.trim();
- if(!name||!phone||!address){
-  alert('Please fill in your name, contact number and delivery address.');return;
- }
- let total=0;
- const lines=entries.map(([id,n])=>{
-  const p=products.find(x=>String(x.id)===String(id));
-  const sub=Number(p.price)*n;total+=sub;
-  return `• ${p.name} — ${n} x ${money(p.price)} = ${money(sub)}`;
- });
- const msg=`*WonderCart Order*\n\n*Customer:* ${name}\n*Phone:* ${phone}\n*Address:* ${address}\n\n*Items:*\n${lines.join('\n')}\n\n*Total: ${money(total)}*`;
- window.open(`https://wa.me/${WA_NUMBER}?text=${encodeURIComponent(msg)}`,'_blank');
-});
+  const entries=Object.entries(cart).filter(([id,n])=>
+    n>0&&products.some(p=>String(p.id)===String(id))
+  );
 
+  if(!entries.length){
+    alert('Your cart is empty.');
+    return;
+  }
+
+  const name=$('custName').value.trim();
+  const phone=$('custPhone').value.trim();
+  const address=$('custAddress').value.trim();
+  const areaValue=$('deliveryArea').value;
+
+  if(!name||!phone||!address||!areaValue){
+    alert('Please fill in all delivery details.');
+    return;
+  }
+
+  const [charge,area]=areaValue.split('|');
+  const deliveryCharge=Number(charge);
+
+  let subtotal=0;
+
+  const lines=entries.map(([id,n])=>{
+    const p=products.find(x=>String(x.id)===String(id));
+    const sub=Number(p.price)*n;
+    subtotal+=sub;
+
+    return `• ${p.name} — ${n} x ${money(p.price)} = ${money(sub)}`;
+  });
+
+  const total=subtotal+deliveryCharge;
+
+  const msg=`*WonderCart Order*
+
+*Customer:* ${name}
+*Phone:* ${phone}
+*Area:* ${area}
+*Address:* ${address}
+
+*Items:*
+${lines.join('\n')}
+
+*Subtotal:* ${money(subtotal)}
+*Delivery Charges:* ${money(deliveryCharge)}
+*Grand Total:* ${money(total)}`;
+
+  window.open(
+    `https://wa.me/${WA_NUMBER}?text=${encodeURIComponent(msg)}`,
+    '_blank'
+  );
+});
 /* MODAL CONTROLS */
 document.querySelectorAll('[data-close]').forEach(b=>{
  b.addEventListener('click',()=>closeModal(b.dataset.close));
