@@ -329,6 +329,7 @@ function setStatus(id,message,isError=false){
  /* PUBLIC WEBSITE ANALYTICS */
 let publicProductViews = {};
 let publicViewsEnabled = false;
+ let adminProductViews = {};
 async function loadPublicViewStats(){
 
   const {data,error} = await db.rpc('get_public_view_stats');
@@ -377,14 +378,30 @@ async function loadAdminAnalytics(){
     .from('product_views')
     .select('id', { count: 'exact', head: true });
 
+  const productViews = await db
+    .from('product_views')
+    .select('product_id');
+
   $('adminTotalVisits').textContent =
     visits.error ? 'Error' : (visits.count ?? 0).toLocaleString();
 
   $('adminTotalViews').textContent =
     views.error ? 'Error' : (views.count ?? 0).toLocaleString();
 
+  adminProductViews = {};
+
+  if(!productViews.error){
+    (productViews.data || []).forEach(item=>{
+      const id = String(item.product_id);
+      adminProductViews[id] = (adminProductViews[id] || 0) + 1;
+    });
+  }
+
+  renderAdmin();
+
   if(visits.error) console.error('Visits analytics:', visits.error);
   if(views.error) console.error('Product views analytics:', views.error);
+  if(productViews.error) console.error('Individual views:', productViews.error);
 }
  /* PUBLIC VIEWS ADMIN CONTROL */
 
@@ -605,7 +622,10 @@ function renderAdmin(){
  (products.length?products.map(p=>`
   <div class="admin-item">
    <span>${escapeHtml(p.name)}
-    <small style="display:block;color:#64748b">${escapeHtml(p.category)} · ${money(p.price)}</small>
+    <small style="display:block;color:#64748b">
+  ${escapeHtml(p.category)} · ${money(p.price)}
+  <br>👁️ ${Number(adminProductViews[String(p.id)] || 0).toLocaleString()} Views
+</small>
    </span>
    <span style="display:flex;gap:6px">
     <button class="btn btn-outline" data-edit="${p.id}">Edit</button>
