@@ -184,7 +184,14 @@ header{padding:15px 4%}.hero{padding:27px 5%}.hero-mark{font-size:48px}
     </div>
   </div>
 </div>
-
+<div id="publicViewsControl" style="margin-top:20px;padding:18px;background:#f8fafc;border-radius:12px">
+  <h3>Public Views Display</h3>
+  <p id="publicViewsStatus">Loading setting...</p>
+  <button id="togglePublicViews" type="button"
+    style="padding:12px 20px;border:0;border-radius:8px;background:#16a34a;color:white;font-weight:bold;cursor:pointer">
+    Loading...
+  </button>
+</div>
 <div id="adminList" style="margin-top:22px"></div>
  </div>
 </div>
@@ -321,7 +328,7 @@ function setStatus(id,message,isError=false){
 }
  /* PUBLIC WEBSITE ANALYTICS */
 let publicProductViews = {};
-
+let publicViewsEnabled = false;
 async function loadPublicViewStats(){
 
   const {data,error} = await db.rpc('get_public_view_stats');
@@ -331,19 +338,31 @@ async function loadPublicViewStats(){
     return;
   }
 
-  $('publicTotalVisits') &&
-    ($('publicTotalVisits').textContent =
-      Number(data.total_website_visits).toLocaleString());
+  publicViewsEnabled = data.enabled === true;
+const enabled = publicViewsEnabled;
 
-  $('publicTotalViews') &&
-    ($('publicTotalViews').textContent =
-      Number(data.total_product_views).toLocaleString());
+  const visitsEl = $('publicTotalVisits');
+  const viewsEl = $('publicTotalViews');
+
+  if(visitsEl){
+    visitsEl.parentElement.style.display = enabled ? '' : 'none';
+    visitsEl.textContent =
+      Number(data.total_website_visits).toLocaleString();
+  }
+
+  if(viewsEl){
+    viewsEl.parentElement.style.display = enabled ? '' : 'none';
+    viewsEl.textContent =
+      Number(data.total_product_views).toLocaleString();
+  }
 
   publicProductViews = {};
 
-  (data.products || []).forEach(item=>{
-    publicProductViews[String(item.product_id)] = Number(item.views);
-  });
+  if(enabled){
+    (data.products || []).forEach(item=>{
+      publicProductViews[String(item.product_id)] = Number(item.views);
+    });
+  }
 
   render();
 }
@@ -367,6 +386,56 @@ async function loadAdminAnalytics(){
   if(visits.error) console.error('Visits analytics:', visits.error);
   if(views.error) console.error('Product views analytics:', views.error);
 }
+ /* PUBLIC VIEWS ADMIN CONTROL */
+
+async function loadPublicViewsControl(){
+  const button = $('togglePublicViews');
+  const status = $('publicViewsStatus');
+
+  const {data,error} = await db.rpc('get_public_views_enabled');
+
+  if(error){
+    status.textContent = 'Could not load setting';
+    button.textContent = 'Retry';
+    console.error(error);
+    return;
+  }
+
+  button.dataset.enabled = String(data);
+
+  status.textContent = data
+    ? 'Public views are currently ON'
+    : 'Public views are currently OFF';
+
+  button.textContent = data ? 'TURN OFF' : 'TURN ON';
+  button.style.background = data ? '#dc2626' : '#16a34a';
+}
+
+$('togglePublicViews').addEventListener('click', async()=>{
+  const button = $('togglePublicViews');
+  const status = $('publicViewsStatus');
+
+  const newValue = button.dataset.enabled !== 'true';
+
+  button.disabled = true;
+  button.textContent = 'Updating...';
+
+  const {error} = await db.rpc('set_public_views_enabled',{
+    p_enabled: newValue
+  });
+
+  button.disabled = false;
+
+  if(error){
+    status.textContent = 'Update failed: ' + error.message;
+    console.error(error);
+    await loadPublicViewsControl();
+    return;
+  }
+
+  await loadPublicViewsControl();
+  await loadPublicViewStats();
+});
 /* LOAD PRODUCTS FROM DATABASE */
 async function loadProducts(){
  $('products').innerHTML='<div class="empty">Loading products...</div>';
@@ -412,9 +481,11 @@ function render(){
     :`<div style="height:180px;display:grid;place-items:center;background:#eef2f7;font-size:48px">📦</div>`}
    <div class="product-body">
     <div class="product-cat">${escapeHtml(p.category)}</div>
+${publicViewsEnabled ? `
 <div style="font-size:12px;color:#64748b;margin:6px 0 10px">
   👁️ ${Number(publicProductViews[String(p.id)] || 0).toLocaleString()} Views
 </div>
+` : ''}
     <h3>${escapeHtml(p.name)}</h3>
     ${p.description?`<p class="note">${escapeHtml(p.description)}</p>`:''}
     <div class="price">
@@ -470,6 +541,7 @@ $('adminButton').addEventListener('click',async()=>{
     resetForm();
     renderAdmin();
     loadAdminAnalytics();
+    loadPublicViewsControl();
     showModal('adminModal');
   }else{
     $('loginForm').reset();
