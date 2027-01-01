@@ -423,17 +423,16 @@ function updateAdminButton(){
  $('adminButton').textContent=currentSession?'Admin Panel':'Admin Login';
 }
 $('adminButton').addEventListener('click',async()=>{
-if(currentSession){
-  resetForm();
-  renderAdmin();
-  loadAdminAnalytics();
-  showModal('adminModal');
-}
- }else{
-  $('loginForm').reset();
-  setStatus('loginStatus','');
-  showModal('loginModal');
- }
+  if(currentSession){
+    resetForm();
+    renderAdmin();
+    loadAdminAnalytics();
+    showModal('adminModal');
+  }else{
+    $('loginForm').reset();
+    setStatus('loginStatus','');
+    showModal('loginModal');
+  }
 });
 
 $('loginForm').addEventListener('submit',async e=>{
