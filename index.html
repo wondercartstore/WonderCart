@@ -138,6 +138,12 @@ header{padding:15px 4%}.hero{padding:27px 5%}.hero-mark{font-size:48px}
    </div>
   </div>
   <div class="field">
+  <label>Discount (%)</label>
+  <input id="pDiscount" type="number" min="0" max="90"
+    step="1" value="0" placeholder="e.g. 10">
+  <p class="note">Enter discount percentage. 0 means no discount.</p>
+</div>
+  <div class="field">
    <label>Product picture</label>
    <input id="pImage" type="file" accept="image/*">
    <p class="note" id="imageNote">Choose an image. Required for new products; optional when editing.</p>
@@ -161,7 +167,25 @@ header{padding:15px 4%}.hero{padding:27px 5%}.hero-mark{font-size:48px}
  <div class="modal">
   <h2>Your shopping cart</h2>
   <div id="cartItems"></div>
-  <div class="total"><span>Total</span><span id="cartTotal">Rs. 0</span></div>
+  <div class="total">
+  <span>Products Subtotal</span>
+  <span id="cartTotal">Rs. 0</span>
+</div>
+
+<div class="total">
+  <span>Total Discount</span>
+  <span id="discountTotal">Rs. 0</span>
+</div>
+
+<div class="total">
+  <span>Delivery Charges</span>
+  <span id="deliveryTotal">Rs. 0</span>
+</div>
+
+<div class="total" style="border-top:2px solid #e7eaf1;padding-top:15px;color:#172554">
+  <span>Grand Total</span>
+  <span id="grandTotal">Rs. 0</span>
+</div>
   <div class="field"><label>Your name</label><input id="custName" placeholder="Enter your name"></div>
   <div class="field"><label>Contact number</label><input id="custPhone" placeholder="03xx xxxxxxx"></div>
   <div class="field">
@@ -312,7 +336,13 @@ function render(){
     <div class="product-cat">${escapeHtml(p.category)}</div>
     <h3>${escapeHtml(p.name)}</h3>
     ${p.description?`<p class="note">${escapeHtml(p.description)}</p>`:''}
-    <div class="price">${money(p.price)}</div>
+    <div class="price">
+  ${Number(p.discount)>0
+    ? `<del style="color:#94a3b8;font-size:14px">${money(p.price)}</del>
+       <span style="color:#dc2626">${money(p.price*(1-p.discount/100))}</span>
+       <small style="color:#dc2626">${p.discount}% OFF</small>`
+    : money(p.price)}
+</div>
     <div class="product-actions">
      <button class="btn btn-blue" data-add="${p.id}">Add to cart</button>
     </div>
@@ -440,6 +470,7 @@ $('adminList').addEventListener('click',async e=>{
   editingId=p.id;
   $('pName').value=p.name;
   $('pPrice').value=p.price;
+  $('pDiscount').value=p.discount||0;
   $('pCat').value=p.category;
   $('pDescription').value=p.description||'';
   $('pImage').value='';
@@ -478,6 +509,7 @@ $('saveProduct').addEventListener('click',async()=>{
  const price=Number($('pPrice').value);
  const category=$('pCat').value;
  const description=$('pDescription').value.trim();
+ const discount = Number($('pDiscount').value) || 0;
  const file=$('pImage').files[0];
 
  if(!name||!Number.isFinite(price)||price<=0){
@@ -496,7 +528,7 @@ $('saveProduct').addEventListener('click',async()=>{
   let image_url=null;
   if(file)image_url=await uploadImage(file);
 
-  const values={name,price,category,description};
+  const values={name,price,category,description,discount};
   if(image_url)values.image_url=image_url;
 
   let result;
@@ -537,20 +569,43 @@ function renderCart(){
  let entries=Object.entries(cart).filter(([id,n])=>
   n>0&&products.some(p=>String(p.id)===String(id))
  );
- let total=0;
+
+ let subtotal=0;
+ let discount=0;
+
  $('cartItems').innerHTML=entries.length?entries.map(([id,n])=>{
   const p=products.find(x=>String(x.id)===String(id));
-  total+=Number(p.price)*n;
+  const price=Number(p.price);
+  const pct=Math.min(90,Math.max(0,Number(p.discount)||0));
+  const discounted=price*(1-pct/100);
+
+  subtotal+=price*n;
+  discount+=(price-discounted)*n;
+
   return `<div class="cart-line">
-   <span><b>${escapeHtml(p.name)}</b><small>${money(p.price)} each</small></span>
+   <span>
+    <b>${escapeHtml(p.name)}</b>
+    <small>${pct>0
+      ? `<del>${money(price)}</del> ${money(discounted)} each (${pct}% OFF)`
+      : `${money(price)} each`}
+    </small>
+   </span>
    <span class="qty">
     <button data-qty="${id}" data-change="-1">−</button>${n}
     <button data-qty="${id}" data-change="1">+</button>
    </span>
   </div>`;
  }).join(''):'<p class="note">Your cart is empty.</p>';
- $('cartTotal').textContent=money(total);
+
+ const deliveryValue=$('deliveryArea').value;
+ const deliveryCharge=deliveryValue?Number(deliveryValue.split('|')[0]):0;
+
+ $('cartTotal').textContent=money(subtotal);
+ $('discountTotal').textContent='-'+money(discount);
+ $('deliveryTotal').textContent=money(deliveryCharge);
+ $('grandTotal').textContent=money(subtotal-discount+deliveryCharge);
 }
+ $('deliveryArea').addEventListener('change',renderCart);
 $('cartItems').addEventListener('click',e=>{
  const b=e.target.closest('[data-qty]');
  if(!b)return;
@@ -583,17 +638,23 @@ $('sendOrder').addEventListener('click',()=>{
   const [charge,area]=areaValue.split('|');
   const deliveryCharge=Number(charge);
 
-  let subtotal=0;
+let subtotal=0;
+let totalDiscount=0;
 
-  const lines=entries.map(([id,n])=>{
-    const p=products.find(x=>String(x.id)===String(id));
-    const sub=Number(p.price)*n;
-    subtotal+=sub;
+const lines=entries.map(([id,n])=>{
+  const p=products.find(x=>String(x.id)===String(id));
+  const price=Number(p.price);
+  const pct=Math.min(90,Math.max(0,Number(p.discount)||0));
+  const discounted=price*(1-pct/100);
+  const sub=discounted*n;
 
-    return `• ${p.name} — ${n} x ${money(p.price)} = ${money(sub)}`;
-  });
+  subtotal+=price*n;
+  totalDiscount+=(price-discounted)*n;
 
-  const total=subtotal+deliveryCharge;
+  return `• ${p.name} — ${n} x ${money(price)}${pct>0?` (${pct}% OFF: ${money(discounted)} each)`:''} = ${money(sub)}`;
+});
+
+const total=subtotal-totalDiscount+deliveryCharge;
 
   const msg=`*WonderCart Order*
 
@@ -605,7 +666,8 @@ $('sendOrder').addEventListener('click',()=>{
 *Items:*
 ${lines.join('\n')}
 
-*Subtotal:* ${money(subtotal)}
+*Products Subtotal:* ${money(subtotal)}
+*Total Discount:* -${money(totalDiscount)}
 *Delivery Charges:* ${money(deliveryCharge)}
 *Grand Total:* ${money(total)}`;
 
