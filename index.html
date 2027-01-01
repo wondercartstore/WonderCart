@@ -182,7 +182,25 @@ const WA_NUMBER = '923113052469';
 const BUCKET = 'product-images';
 
 const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+/* WEBSITE VISIT TRACKING */
+async function trackSiteVisit() {
+  const { error } = await db
+    .from('site_visits')
+    .insert({});
 
+  if (error) console.warn('Visit tracking:', error.message);
+}
+
+/* PRODUCT VIEW TRACKING */
+async function trackProductView(productId) {
+  const { error } = await db
+    .from('product_views')
+    .insert({ product_id: productId });
+
+  if (error) console.warn('Product tracking:', error.message);
+}
+
+trackSiteVisit();
 let products = [];
 let cart = {};
 let active = 'All';
@@ -242,7 +260,7 @@ function render(){
  if(sort==='high')list.sort((a,b)=>Number(b.price)-Number(a.price));
 
  $('products').innerHTML=list.length?list.map(p=>`
-  <article class="product">
+  <article class="product" data-product-view="${escapeHtml(p.id)}">
    ${p.image_url
     ?`<img src="${escapeHtml(p.image_url)}" alt="${escapeHtml(p.name)}" loading="lazy">`
     :`<div style="height:180px;display:grid;place-items:center;background:#eef2f7;font-size:48px">📦</div>`}
@@ -265,9 +283,19 @@ $('categories').addEventListener('click',e=>{
  if(!b)return;
  active=b.dataset.cat;render();
 });
-$('products').addEventListener('click',e=>{
- const b=e.target.closest('[data-add]');
- if(b)addCart(b.dataset.add);
+$('products').addEventListener('click', e => {
+  const addButton = e.target.closest('[data-add]');
+
+  if (addButton) {
+    addCart(addButton.dataset.add);
+    return;
+  }
+
+  const product = e.target.closest('[data-product-view]');
+
+  if (product) {
+    trackProductView(product.dataset.productView);
+  }
 });
 $('search').addEventListener('input',render);
 $('sort').addEventListener('change',render);
