@@ -4,7 +4,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>WonderCart | Books, Toys, Gifts & Stationery</title>
+<title>WonderCart | Books, Toys, Gifts & Much More</title>
 <style>
 :root{--navy:#172554;--blue:#2563eb;--yellow:#fbbf24;--ink:#172033;--muted:#64748b;--bg:#f7f8fc;--line:#e7eaf1}
 *{box-sizing:border-box}
@@ -101,7 +101,7 @@ header{padding:15px 4%}.hero{padding:27px 5%}.hero-mark{font-size:48px}
  <div id="productDetails" class="hidden"></div>
  <div class="grid" id="products"><div class="empty">Loading products...</div></div>
 </main>
-<footer>© <span id="year"></span> WonderCart · Books · Toys · Gifts & Stationery</footer>
+<footer>© <span id="year"></span> WonderCart · Books · Toys · Gifts & Much More</footer>
 
 <!-- ADMIN LOGIN -->
 <div class="modal-backdrop" id="loginModal">
@@ -145,7 +145,7 @@ header{padding:15px 4%}.hero{padding:27px 5%}.hero-mark{font-size:48px}
     <select id="pCat">
      <option>Books</option>
      <option>Toys</option>
-     <option>Gifts & Stationery</option>
+     <option>Gifts & Much More</option>
     </select>
    </div>
   </div>
@@ -528,7 +528,7 @@ async function loadProducts(){
 }
 
 function renderCats(){
- const cats=['All','Books','Toys','Gifts & Stationery'];
+ const cats=['All','Books','Toys','Gifts & Much More'];
  $('categories').innerHTML=cats.map(c=>
   `<button class="chip ${active===c?'active':''}" data-cat="${escapeHtml(c)}">${escapeHtml(c)}</button>`
  ).join('');
