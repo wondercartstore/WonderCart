@@ -294,6 +294,16 @@ async function trackSiteVisit() {
   if (error) console.warn('Visit tracking:', error.message);
 }
 
+/* WEBSITE VISIT: refresh par dobara count nahi hoga */
+function trackSiteVisitOncePerTab() {
+  const visitKey = 'wondercart_visit_tracked';
+
+  if (sessionStorage.getItem(visitKey)) return;
+
+  sessionStorage.setItem(visitKey, '1');
+  trackSiteVisitOncePerTab();
+}
+
 /* PRODUCT VIEW TRACKING */
 async function trackProductView(productId) {
   const { error } = await db
@@ -302,7 +312,6 @@ async function trackProductView(productId) {
 
   if (error) console.warn('Product tracking:', error.message);
 }
-
 trackSiteVisit();
 let products = [];
 let cart = {};
