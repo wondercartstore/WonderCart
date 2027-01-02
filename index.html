@@ -793,7 +793,7 @@ ${(publicViewsEnabled || !!currentSession) ? `
         <span style="color:#dc2626;font-weight:bold">${money(finalPrice)}</span>
 
         ${Number(p.discount) > 0
-          ? `<small style="color:#dc2626">${p.discount}% Normal Discount</small>`
+          ? `<small style="color:#dc2626">${p.discount}% OFF</small>`
           : ''}
 
         ${specialActive
@@ -1198,7 +1198,7 @@ const lines=entries.map(([id,n])=>{
   subtotal+=price*n;
   totalDiscount+=(price-finalPrice)*n;
 
-  return `• ${p.name} — ${n} x ${money(price)}${pct>0?` (${pct}% normal discount)`:''}${specialPct>0?` + ${specialPct}% SPECIAL OFFER`:''} = ${money(sub)}`;
+  return `• ${p.name} — ${n} x ${money(price)}${pct>0?` (${pct}% OFF)`:''}${specialPct>0?` + ${specialPct}% SPECIAL OFFER`:''} = ${money(sub)}`;
 });
 
 const total=subtotal-totalDiscount+deliveryCharge;
