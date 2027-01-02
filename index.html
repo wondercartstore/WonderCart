@@ -98,6 +98,7 @@ header{padding:15px 4%}.hero{padding:27px 5%}.hero-mark{font-size:48px}
   </div>
 </div>
  <div class="categories" id="categories"></div>
+ <div id="productDetails" class="hidden"></div>
  <div class="grid" id="products"><div class="empty">Loading products...</div></div>
 </main>
 <footer>© <span id="year"></span> WonderCart · Books · Toys · Gifts & Stationery</footer>
@@ -524,6 +525,170 @@ function renderCats(){
  ).join('');
 }
 
+function openProductDetails(id){
+  const p = products.find(x => String(x.id) === String(id));
+  if(!p) return;
+
+  trackProductView(p.id);
+
+  const price = Number(p.price);
+  const discount = Math.min(90,Math.max(0,Number(p.discount)||0));
+  const finalPrice = price*(1-discount/100);
+
+  $('products').classList.add('hidden');
+  $('categories').classList.add('hidden');
+  $('productDetails').classList.remove('hidden');
+
+  $('productDetails').style.cssText = `
+    position:fixed;
+    inset:0;
+    z-index:5000;
+    overflow-y:auto;
+    background:#f8fafc;
+    padding:20px;
+  `;
+
+  $('productDetails').innerHTML = `
+    <div style="max-width:1050px;margin:auto">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:20px">
+        <h2 style="margin:0;color:#1e293b">WonderCart</h2>
+        <button class="btn btn-outline" id="backToProducts">✕ Close</button>
+      </div>
+
+      <div style="background:white;border-radius:20px;padding:20px;
+        box-shadow:0 10px 35px #0f172a12;
+        display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:28px">
+
+        <div>
+          ${p.image_url
+            ? `<img id="detailImage" src="${escapeHtml(p.image_url)}"
+                alt="${escapeHtml(p.name)}"
+                style="width:100%;height:420px;object-fit:contain;
+                background:#f8fafc;border-radius:15px;cursor:zoom-in">`
+            : '<div style="height:300px;display:grid;place-items:center;font-size:70px;background:#f8fafc">📦</div>'}
+
+          <p class="note" style="text-align:center">Click image to zoom</p>
+        </div>
+
+        <div style="padding:10px 0">
+          <div class="product-cat">${escapeHtml(p.category||'')}</div>
+
+          <h1 style="font-size:28px;color:#0f172a;margin:12px 0">
+            ${escapeHtml(p.name)}
+          </h1>
+
+          <p style="color:#64748b;line-height:1.7">
+            ${escapeHtml(p.description||'No description available.')}
+          </p>
+
+          <div style="margin:22px 0">
+            ${discount>0
+              ? `<del style="color:#94a3b8;font-size:17px">${money(price)}</del>
+                 <h2 style="color:#dc2626;margin:5px 0">${money(finalPrice)}</h2>
+                 <span style="background:#fee2e2;color:#dc2626;padding:6px 12px;border-radius:20px;font-weight:bold">${discount}% OFF</span>`
+              : `<h2 style="color:#2563eb">${money(price)}</h2>`}
+          </div>
+
+          <div style="display:flex;align-items:center;gap:15px;margin:25px 0">
+            <strong>Quantity:</strong>
+            <button class="btn btn-outline" id="detailMinus">−</button>
+            <strong id="detailQty">1</strong>
+            <button class="btn btn-outline" id="detailPlus">+</button>
+          </div>
+
+          <div style="display:flex;flex-wrap:wrap;gap:10px">
+            <button class="btn btn-blue" id="detailAdd">Add to Cart</button>
+            <button class="btn btn-green" id="detailBuy">Buy Now / Checkout</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div id="imageZoom" class="hidden"
+      style="position:fixed;inset:0;background:#080b14f5;z-index:6000;
+      align-items:center;justify-content:center;flex-direction:column;
+      padding:20px;gap:15px">
+
+      <button id="closeZoom" class="btn btn-outline"
+        style="position:absolute;top:20px;right:20px;background:white">
+        ✕ Close
+      </button>
+
+      <div style="display:flex;gap:10px;align-items:center">
+        <button id="zoomOut" class="btn btn-outline">−</button>
+        <button id="zoomReset" class="btn btn-outline">Reset</button>
+        <button id="zoomIn" class="btn btn-outline">+</button>
+      </div>
+
+      <div style="width:100%;height:75vh;overflow:auto;display:grid;place-items:center">
+        <img id="zoomImage" src="${escapeHtml(p.image_url||'')}"
+          style="max-width:100%;max-height:100%;object-fit:contain;
+          transform:scale(1);transition:transform .2s">
+      </div>
+    </div>
+  `;
+
+  let qty = 1;
+  let zoom = 1;
+
+  $('backToProducts').onclick = () => {
+    $('productDetails').classList.add('hidden');
+    $('products').classList.remove('hidden');
+    $('categories').classList.remove('hidden');
+  };
+
+  $('detailMinus').onclick = () => {
+    qty = Math.max(1,qty-1);
+    $('detailQty').textContent = qty;
+  };
+
+  $('detailPlus').onclick = () => {
+    qty++;
+    $('detailQty').textContent = qty;
+  };
+
+  $('detailAdd').onclick = () => {
+    cart[p.id] = (cart[p.id]||0)+qty;
+    updateCount();
+    alert('Added to cart.');
+  };
+
+  $('detailBuy').onclick = () => {
+    cart[p.id] = (cart[p.id]||0)+qty;
+    updateCount();
+    $('productDetails').classList.add('hidden');
+    openCart();
+  };
+
+  if(p.image_url){
+    $('detailImage').onclick = () => {
+      zoom = 1;
+      $('zoomImage').style.transform = 'scale(1)';
+      $('imageZoom').classList.remove('hidden');
+      $('imageZoom').style.display = 'flex';
+    };
+
+    $('closeZoom').onclick = () => {
+      $('imageZoom').classList.add('hidden');
+    };
+
+    $('zoomIn').onclick = () => {
+      zoom = Math.min(zoom+0.5,4);
+      $('zoomImage').style.transform = `scale(${zoom})`;
+    };
+
+    $('zoomOut').onclick = () => {
+      zoom = Math.max(zoom-0.5,1);
+      $('zoomImage').style.transform = `scale(${zoom})`;
+    };
+
+    $('zoomReset').onclick = () => {
+      zoom = 1;
+      $('zoomImage').style.transform = 'scale(1)';
+    };
+  }
+}
+
 function render(){
  renderCats();
  const q=$('search').value.toLowerCase();
@@ -557,8 +722,9 @@ ${(publicViewsEnabled || !!currentSession) ? `
     : money(p.price)}
 </div>
     <div class="product-actions">
-     <button class="btn btn-blue" data-add="${p.id}">Add to cart</button>
-    </div>
+  <button class="btn btn-blue" data-add="${p.id}">Add to Cart</button>
+  <button class="btn btn-green" data-buy="${p.id}">Buy Now</button>
+</div>
    </div>
   </article>`).join('')
   :'<div class="empty">No products found in this category yet.</div>';
@@ -571,6 +737,14 @@ $('categories').addEventListener('click',e=>{
  active=b.dataset.cat;render();
 });
 $('products').addEventListener('click', e => {
+  const buyButton = e.target.closest('[data-buy]');
+
+  if (buyButton) {
+    addCart(buyButton.dataset.buy);
+    openCart();
+    return;
+  }
+
   const addButton = e.target.closest('[data-add]');
 
   if (addButton) {
@@ -581,7 +755,7 @@ $('products').addEventListener('click', e => {
   const product = e.target.closest('[data-product-view]');
 
   if (product) {
-    trackProductView(product.dataset.productView);
+    openProductDetails(product.dataset.productView);
   }
 });
 $('search').addEventListener('input',render);
