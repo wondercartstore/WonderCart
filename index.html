@@ -301,7 +301,7 @@ function trackSiteVisitOncePerTab() {
   if (sessionStorage.getItem(visitKey)) return;
 
   sessionStorage.setItem(visitKey, '1');
-  trackSiteVisitOncePerTab();
+trackSiteVisit();
 }
 
 /* PRODUCT VIEW TRACKING */
@@ -312,7 +312,7 @@ async function trackProductView(productId) {
 
   if (error) console.warn('Product tracking:', error.message);
 }
-trackSiteVisit();
+trackSiteVisitOncePerTab();
 let products = [];
 let cart = {};
 let active = 'All';
